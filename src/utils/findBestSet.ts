@@ -1,8 +1,4 @@
-type WorkoutSet = {
-  id: string;
-  weight: number;
-  reps: number;
-};
+import type { WorkoutSet } from "../types/workout";
 
 function findBestSet(sets: WorkoutSet[]): WorkoutSet | null {
   if (sets.length === 0) {

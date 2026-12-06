@@ -1,7 +1,4 @@
-type SetPerformance = {
-  weight: number;
-  reps: number;
-};
+import type { SetPerformance } from "../types/workout";
 
 function calculateProgressionTarget(bestSet: SetPerformance): SetPerformance {
   if (bestSet.reps < 12) {
