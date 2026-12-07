@@ -1,5 +1,26 @@
 import calculateProgressionTarget from "../utils/calculateProgressionTarget";
 import findBestSet from "../utils/findBestSet";
+import type {
+  EditableWorkoutSet,
+  Id,
+  WorkoutSet,
+} from "../types/workout";
+
+type PreviousExercise = {
+  sets: WorkoutSet[];
+};
+
+type ExerciseProps = {
+  name: string;
+  id: Id;
+  onRemove: (exerciseId: Id) => void;
+  sets: EditableWorkoutSet[];
+  onAddSet: (exerciseId: Id) => void;
+  onUpdateWeight: (exerciseId: Id, setId: Id, newWeight: number | "") => void;
+  onUpdateReps: (exerciseId: Id, setId: Id, newReps: number | "") => void;
+  onRemoveSet: (exerciseId: Id, setId: Id) => void;
+  previousExercise?: PreviousExercise | null;
+};
 
 function Exercise({
   name,
@@ -11,9 +32,8 @@ function Exercise({
   onUpdateReps,
   onRemoveSet,
   previousExercise,
-})
-
-  {const bestSet = findBestSet(previousExercise?.sets ?? []);
+}: ExerciseProps) {
+  const bestSet = findBestSet(previousExercise?.sets ?? []);
 
   const progressionTarget = bestSet
     ? calculateProgressionTarget(bestSet)
@@ -35,16 +55,14 @@ function Exercise({
         </div>
       )}
 
-      {bestSet && (
+      {bestSet && progressionTarget && (
         <div>
           <p>
-            Previous best: {bestSet.weight}kg ×{" "}
-            {bestSet.reps} reps
+            Previous best: {bestSet.weight}kg × {bestSet.reps} reps
           </p>
 
           <p>
-            Target: {progressionTarget.weight}kg ×{" "}
-            {progressionTarget.reps} reps
+            Target: {progressionTarget.weight}kg × {progressionTarget.reps} reps
           </p>
         </div>
       )}
@@ -59,9 +77,7 @@ function Exercise({
 
       {sets.map((set, index) => (
         <div className="set-row" key={set.id}>
-          <span className="set-number">
-            Set {index + 1}
-          </span>
+          <span className="set-number">Set {index + 1}</span>
 
           <label className="set-field">
             <span>Weight (kg)</span>
@@ -76,9 +92,7 @@ function Exercise({
                 onUpdateWeight(
                   id,
                   set.id,
-                  event.target.value === ""
-                    ? ""
-                    : Number(event.target.value)
+                  event.target.value === "" ? "" : Number(event.target.value),
                 )
               }
             />
@@ -92,14 +106,14 @@ function Exercise({
               min={"1"}
               step={"1"}
               value={set.reps}
-              aria-invalid={set.reps === "" || set.reps < 1 || !Number.isInteger(set.reps)}
+              aria-invalid={
+                set.reps === "" || set.reps < 1 || !Number.isInteger(set.reps)
+              }
               onChange={(event) =>
                 onUpdateReps(
                   id,
                   set.id,
-                  event.target.value === ""
-                    ? ""
-                    : Number(event.target.value)
+                  event.target.value === "" ? "" : Number(event.target.value),
                 )
               }
             />
@@ -115,10 +129,7 @@ function Exercise({
         </div>
       ))}
 
-      <button
-        type="button"
-        onClick={() => onAddSet(id)}
-      >
+      <button type="button" onClick={() => onAddSet(id)}>
         Add Set
       </button>
     </div>

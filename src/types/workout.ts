@@ -8,3 +8,9 @@ export type SetPerformance = {
 export type WorkoutSet = SetPerformance & {
   id: Id;
 };
+
+export type EditableWorkoutSet = {
+  id: Id;
+  weight: number | "";
+  reps: number | "";
+};
