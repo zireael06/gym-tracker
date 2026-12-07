@@ -1,12 +1,25 @@
 import { useState } from "react";
+import type {
+  CompletedExercise,
+  CompletedWorkout,
+  Id,
+} from "../types/workout";
+
+type WorkoutHistoryProps = {
+  completedWorkouts: CompletedWorkout[];
+  onDeleteWorkout: (workoutId: Id) => void;
+};
+
+type SortOrder = "newest" | "oldest";
 
 function WorkoutHistory({
   completedWorkouts,
   onDeleteWorkout,
-}) {
-  const [selectedWorkout, setSelectedWorkout] = useState(null);
+}: WorkoutHistoryProps) {
+  const [selectedWorkout, setSelectedWorkout] =
+    useState<CompletedWorkout | null>(null);
   const [workoutSearch, setWorkoutSearch] = useState("");
-  const [sortOrder, setSortOrder] = useState("newest");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
 
   const filteredWorkouts = completedWorkouts.filter((workout) => {
     return workout.name
@@ -22,11 +35,12 @@ function WorkoutHistory({
       if (sortOrder === "newest") {
         return secondDate - firstDate;
       }
+
       return firstDate - secondDate;
-    }
+    },
   );
 
-  function formatDuration(duration) {
+  function formatDuration(duration: number): string {
     const minutes = Math.floor(duration / 60);
     const seconds = duration % 60;
 
@@ -36,13 +50,13 @@ function WorkoutHistory({
     return `${formattedMinutes}:${formattedSeconds}`;
   }
 
-  function calculateExerciseVolume(exercise) {
+  function calculateExerciseVolume(exercise: CompletedExercise): number {
     return exercise.sets.reduce((total, set) => {
       return total + set.weight * set.reps;
     }, 0);
   }
 
-  function calculateWorkoutVolume(workout) {
+  function calculateWorkoutVolume(workout: CompletedWorkout): number {
     return workout.exercises.reduce((total, exercise) => {
       return total + calculateExerciseVolume(exercise);
     }, 0);
@@ -68,10 +82,7 @@ function WorkoutHistory({
         </div>
       ))}
 
-      <button
-        type="button"
-        onClick={() => setSelectedWorkout(null)}
-      >
+      <button type="button" onClick={() => setSelectedWorkout(null)}>
         Back
       </button>
     </div>
@@ -86,36 +97,39 @@ function WorkoutHistory({
         id="workout-search"
         value={workoutSearch}
         placeholder="Search Workout"
-        onChange={(event) =>
-          setWorkoutSearch(event.target.value)
-        }
+        onChange={(event) => setWorkoutSearch(event.target.value)}
       />
+
       <button
-      type="button"
-      onClick={() => setWorkoutSearch("")}
-      disabled={!workoutSearch}
+        type="button"
+        onClick={() => setWorkoutSearch("")}
+        disabled={!workoutSearch}
       >
         Clear Search
       </button>
 
-
-      <label
-        className="workout-sort-label"
-        htmlFor="workout-sort"
-      >
+      <label className="workout-sort-label" htmlFor="workout-sort">
         Sort workouts
       </label>
-      
+
       <select
         id="workout-sort"
         value={sortOrder}
-        onChange={(event) => setSortOrder(event.target.value)}
+        onChange={(event) => {
+          const nextSortOrder = event.target.value;
+
+          if (nextSortOrder === "newest" || nextSortOrder === "oldest") {
+            setSortOrder(nextSortOrder);
+          }
+        }}
       >
         <option value="newest">Newest first</option>
         <option value="oldest">Oldest first</option>
       </select>
 
-      <p>Showing {filteredWorkouts.length} of {completedWorkouts.length} workouts</p>
+      <p>
+        Showing {filteredWorkouts.length} of {completedWorkouts.length} workouts
+      </p>
 
       {completedWorkouts.length === 0 ? (
         <p>No workouts completed yet.</p>
@@ -123,12 +137,9 @@ function WorkoutHistory({
         <p>No matching workouts found.</p>
       ) : (
         sortedWorkouts.map((workout) => {
-          const totalSets = workout.exercises.reduce(
-            (total, exercise) => {
-              return total + exercise.sets.length;
-            },
-            0
-          );
+          const totalSets = workout.exercises.reduce((total, exercise) => {
+            return total + exercise.sets.length;
+          }, 0);
 
           const totalVolume = calculateWorkoutVolume(workout);
 
@@ -136,21 +147,15 @@ function WorkoutHistory({
             <div key={workout.id}>
               <h4>{workout.name}</h4>
 
-              <p>
-                Duration: {formatDuration(workout.duration)}
-              </p>
+              <p>Duration: {formatDuration(workout.duration)}</p>
 
               <p>Exercises: {workout.exercises.length}</p>
 
               <p>Sets: {totalSets}</p>
 
-              <p>
-                Total volume: {totalVolume.toLocaleString()}kg
-              </p>
+              <p>Total volume: {totalVolume.toLocaleString()}kg</p>
 
-              <p>
-                {new Date(workout.date).toLocaleString()}
-              </p>
+              <p>{new Date(workout.date).toLocaleString()}</p>
 
               <button
                 type="button"

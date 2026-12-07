@@ -14,3 +14,17 @@ export type EditableWorkoutSet = {
   weight: number | "";
   reps: number | "";
 };
+
+export type CompletedExercise = {
+  id: Id;
+  name: string;
+  sets: WorkoutSet[];
+};
+
+export type CompletedWorkout = {
+  id: Id;
+  name: string;
+  date: string;
+  duration: number;
+  exercises: CompletedExercise[];
+};

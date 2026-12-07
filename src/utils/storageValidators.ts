@@ -1,4 +1,9 @@
-import type { Id, WorkoutSet } from "../types/workout";
+import type {
+  CompletedExercise,
+  CompletedWorkout,
+  Id,
+  WorkoutSet,
+} from "../types/workout";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -67,12 +72,6 @@ function isValidCompletedSet(value: unknown): value is WorkoutSet {
   );
 }
 
-type CompletedExercise = {
-  id: Id;
-  name: string;
-  sets: WorkoutSet[];
-};
-
 function isValidCompletedExercise(value: unknown): value is CompletedExercise {
   return (
     isRecord(value) &&
@@ -82,14 +81,6 @@ function isValidCompletedExercise(value: unknown): value is CompletedExercise {
     value.sets.every(isValidCompletedSet)
   );
 }
-
-type CompletedWorkout = {
-  id: Id;
-  name: string;
-  date: string;
-  duration: number;
-  exercises: CompletedExercise[];
-};
 
 function isValidCompletedWorkout(value: unknown): value is CompletedWorkout {
   return (
