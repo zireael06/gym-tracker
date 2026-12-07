@@ -1,14 +1,13 @@
 import Dashboard from "./components/Dashboard";
 import Header from "./components/Header";
 
-
-function App () {
+function App() {
   return (
     <>
-    <Header />
-    <Dashboard />
+      <Header />
+      <Dashboard />
     </>
-  )
+  );
 }
 
 export default App;
