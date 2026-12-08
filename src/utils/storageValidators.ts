@@ -2,6 +2,8 @@ import type {
   CompletedExercise,
   CompletedWorkout,
   Id,
+  Routine,
+  RoutineExercise,
   WorkoutSet,
 } from "../types/workout";
 
@@ -28,22 +30,11 @@ function isValidId(value: unknown): value is Id {
   return typeof value === "string" || typeof value === "number";
 }
 
-type RoutineExercise = {
-  id: Id;
-  name: string;
-};
-
 function isValidRoutineExercise(value: unknown): value is RoutineExercise {
   return (
     isRecord(value) && isValidId(value.id) && typeof value.name === "string"
   );
 }
-
-type Routine = {
-  id: Id;
-  name: string;
-  exercises: RoutineExercise[];
-};
 
 function isValidRoutine(value: unknown): value is Routine {
   return (

@@ -1,4 +1,16 @@
 import { useState } from "react";
+import type { Id, Routine } from "../types/workout";
+
+type RoutineManagerProps = {
+  routines: Routine[];
+  selectedRoutine: Routine | null | undefined;
+  onSelectRoutine: (routineId: Id) => void;
+  onAddRoutine: (routineName: string) => void;
+  onRenameRoutine: (routineName: string) => void;
+  onAddExercise: (exerciseName: string) => void;
+  onRemoveExercise: (exerciseId: Id) => void;
+  onDeleteRoutine: (routineId: Id) => void;
+};
 
 function RoutineManager({
   routines,
@@ -9,7 +21,7 @@ function RoutineManager({
   onAddExercise,
   onRemoveExercise,
   onDeleteRoutine,
-}) {
+}: RoutineManagerProps) {
   const [newRoutineName, setNewRoutineName] = useState("");
   const [editedRoutineName, setEditedRoutineName] = useState("");
   const [newRoutineExercise, setNewRoutineExercise] = useState("");

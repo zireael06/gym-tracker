@@ -28,3 +28,14 @@ export type CompletedWorkout = {
   duration: number;
   exercises: CompletedExercise[];
 };
+
+export type RoutineExercise = {
+  id: Id;
+  name: string;
+};
+
+export type Routine = {
+  id: Id;
+  name: string;
+  exercises: RoutineExercise[];
+};
