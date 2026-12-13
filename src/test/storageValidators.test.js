@@ -100,3 +100,13 @@ test("returns false for invalid completed workouts", () => {
   ];
   expect(isValidCompletedWorkouts(completedWorkouts)).toBe(false);
 });
+
+test("returns false when an active workout contains an invalid exercise", () => {
+  const activeWorkout = {
+    name: "Push Day",
+    startTime: 1000,
+    exercises: ["Bench Press"],
+  };
+
+  expect(isValidActiveWorkout(activeWorkout)).toBe(false);
+});

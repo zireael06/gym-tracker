@@ -15,6 +15,18 @@ export type EditableWorkoutSet = {
   reps: number | "";
 };
 
+export type EditableExercise = {
+  id: Id;
+  name: string;
+  sets: EditableWorkoutSet[];
+};
+
+export type ActiveWorkout = {
+  name: string;
+  startTime: number;
+  exercises: EditableExercise[];
+};
+
 export type CompletedExercise = {
   id: Id;
   name: string;

@@ -1,5 +1,21 @@
 import Exercise from "./Exercise";
 import { useEffect, useState } from "react";
+import type {
+  ActiveWorkout,
+  CompletedWorkout,
+  Id,
+  RoutineExercise,
+} from "../types/workout";
+
+type WorkoutProps = {
+  name: string;
+  routineExercises: RoutineExercise[];
+  completedWorkouts: CompletedWorkout[];
+  onFinish: (completedWorkout: CompletedWorkout) => void;
+  startTime: number;
+  savedWorkout: ActiveWorkout | null;
+  onExit: () => void;
+};
 
 function Workout({
   name,
@@ -9,19 +25,17 @@ function Workout({
   startTime,
   savedWorkout,
   onExit,
-}) {
+}: WorkoutProps) {
   const [newExerciseName, setNewExerciseName] = useState("");
   const [elapsedTime, setElapsedTime] = useState(0);
 
-  const previousWorkout = completedWorkouts.findLast((workout) => {
+  const previousWorkout = [...completedWorkouts].reverse().find((workout) => {
     return workout.name === name;
   });
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const seconds = Math.floor(
-        (Date.now() - startTime) / 1000
-      );
+      const seconds = Math.floor((Date.now() - startTime) / 1000);
 
       setElapsedTime(seconds);
     }, 1000);
@@ -35,12 +49,12 @@ function Workout({
     savedWorkout
       ? savedWorkout.exercises
       : routineExercises.map((exercise) => {
-        return {
-          id: crypto.randomUUID(),
-          name: exercise.name,
-          sets: [],
-        };
-      })
+          return {
+            id: crypto.randomUUID(),
+            name: exercise.name,
+            sets: [],
+          };
+        }),
   );
 
   useEffect(() => {
@@ -52,14 +66,12 @@ function Workout({
     localStorage.setItem("activeWorkout", JSON.stringify(activeWorkout));
   }, [name, startTime, exercises]);
 
-
-
   function addExercise() {
     if (!newExerciseName.trim()) {
       return;
     }
 
-    setExercises((currentExercises)=> [
+    setExercises((currentExercises) => [
       ...currentExercises,
       {
         id: crypto.randomUUID(),
@@ -71,9 +83,7 @@ function Workout({
     setNewExerciseName("");
   }
 
-
-
-  function removeExercise(id) {
+  function removeExercise(id: Id) {
     const updatedExercises = exercises.filter((exercise) => {
       return exercise.id !== id;
     });
@@ -81,7 +91,7 @@ function Workout({
     setExercises(updatedExercises);
   }
 
-  function addSetToExercise(exerciseId) {
+  function addSetToExercise(exerciseId: Id) {
     const updatedExercises = exercises.map((exercise) => {
       return exercise.id === exerciseId
         ? {
@@ -101,18 +111,18 @@ function Workout({
     setExercises(updatedExercises);
   }
 
-  function updateSetWeight(exerciseId, setId, newWeight) {
+  function updateSetWeight(exerciseId: Id, setId: Id, newWeight: number | "") {
     const updatedExercises = exercises.map((exercise) => {
       return exercise.id === exerciseId
         ? {
             ...exercise,
             sets: exercise.sets.map((set) => {
               return set.id === setId
-              ? {
-                  ...set,
-                  weight: newWeight,
-                }
-              : set;
+                ? {
+                    ...set,
+                    weight: newWeight,
+                  }
+                : set;
             }),
           }
         : exercise;
@@ -121,7 +131,7 @@ function Workout({
     setExercises(updatedExercises);
   }
 
-  function updateSetReps(exerciseId, setId, newReps) {
+  function updateSetReps(exerciseId: Id, setId: Id, newReps: number | "") {
     const updatedExercises = exercises.map((exercise) => {
       return exercise.id === exerciseId
         ? {
@@ -141,7 +151,7 @@ function Workout({
     setExercises(updatedExercises);
   }
 
-  function removeSetFromExercise(exerciseId, setId) {
+  function removeSetFromExercise(exerciseId: Id, setId: Id) {
     const updatedExercises = exercises.map((exercise) => {
       return exercise.id === exerciseId
         ? {
@@ -157,26 +167,42 @@ function Workout({
   }
 
   const hasSets = exercises.some((exercise) => {
-    return exercise.sets.length > 0
+    return exercise.sets.length > 0;
   });
 
   const hasInvalidSets = exercises.some((exercise) =>
     exercise.sets.some((set) => {
-      return set.weight < 0 || set.weight === "" || set.reps < 1 || set.reps === "" || !Number.isInteger(set.reps);
-    })
+      return (
+        set.weight === "" ||
+        set.weight < 0 ||
+        set.reps === "" ||
+        set.reps < 1 ||
+        !Number.isInteger(set.reps)
+      );
+    }),
   );
-
 
   function finishWorkout() {
     if (hasInvalidSets || !hasSets) {
       return;
     }
-    const completedWorkout = {
+    const completedWorkout: CompletedWorkout = {
       id: crypto.randomUUID(),
       name,
       date: new Date().toISOString(),
       duration: elapsedTime,
-      exercises,
+      exercises: exercises.map((exercise) => {
+        return {
+          ...exercise,
+          sets: exercise.sets.map((set) => {
+            return {
+              ...set,
+              weight: Number(set.weight),
+              reps: Number(set.reps),
+            };
+          }),
+        };
+      }),
     };
 
     localStorage.removeItem("activeWorkout");
@@ -190,7 +216,6 @@ function Workout({
   const formattedSeconds = String(seconds).padStart(2, "0");
 
   return (
-
     <div className="workout">
       <h2>Current Workout</h2>
       <h3>{name}</h3>
@@ -203,7 +228,7 @@ function Workout({
         const previousExercise = previousWorkout?.exercises.find(
           (previousExercise) => {
             return previousExercise.name === exercise.name;
-          }
+          },
         );
 
         return (
@@ -229,7 +254,6 @@ function Workout({
           addExercise();
         }}
       >
-
         <label htmlFor="workout-exercise-name">Exercise name</label>
 
         <input
@@ -237,42 +261,36 @@ function Workout({
           id="workout-exercise-name"
           value={newExerciseName}
           placeholder="Exercise name"
-          onChange={(event) =>
-            setNewExerciseName(event.target.value)
-          }
+          onChange={(event) => setNewExerciseName(event.target.value)}
         />
 
         <button type="submit" disabled={!newExerciseName.trim()}>
           Add Exercise
         </button>
-        
       </form>
 
-      <button type="button" onClick={finishWorkout} disabled={hasInvalidSets || ! hasSets}>
+      <button
+        type="button"
+        onClick={finishWorkout}
+        disabled={hasInvalidSets || !hasSets}
+      >
         Finish Workout
       </button>
 
       {hasInvalidSets && (
         <p>
-          Enter a weight of 0 or more and whole-number reps of at least 1 for every set.
+          Enter a weight of 0 or more and whole-number reps of at least 1 for
+          every set.
         </p>
       )}
-      
-      {!hasSets && (
-        <p>Add at least one set before finishing.</p>
-      )}
-      
-      <button
-        type="button"
-        onClick={onExit}
-      >
+
+      {!hasSets && <p>Add at least one set before finishing.</p>}
+
+      <button type="button" onClick={onExit}>
         Save & Exit Workout
       </button>
-
-      
     </div>
   );
 }
 
 export default Workout;
-

@@ -5,24 +5,47 @@ import type {
   Routine,
   RoutineExercise,
   WorkoutSet,
+  ActiveWorkout,
+  EditableExercise,
+  EditableWorkoutSet,
 } from "../types/workout";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-type ActiveWorkout = {
-  name: string;
-  startTime: number;
-  exercises: unknown[];
-};
+function isValidEditableWorkoutSet(
+  value: unknown,
+): value is EditableWorkoutSet {
+  return (
+    isRecord(value) &&
+    isValidId(value.id) &&
+    (value.weight === "" ||
+      (typeof value.weight === "number" && Number.isFinite(value.weight))) &&
+    (value.reps === "" ||
+      (typeof value.reps === "number" && Number.isFinite(value.reps)))
+  );
+}
+
+function isValidEditableExercise(
+  value: unknown,
+): value is EditableExercise {
+  return (
+    isRecord(value) &&
+    isValidId(value.id) &&
+    typeof value.name === "string" &&
+    Array.isArray(value.sets) &&
+    value.sets.every(isValidEditableWorkoutSet)
+  );
+}
 
 function isValidActiveWorkout(value: unknown): value is ActiveWorkout {
   return (
     isRecord(value) &&
     typeof value.name === "string" &&
     typeof value.startTime === "number" &&
-    Array.isArray(value.exercises)
+    Array.isArray(value.exercises) &&
+    value.exercises.every(isValidEditableExercise)
   );
 }
 
