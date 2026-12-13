@@ -8,11 +8,13 @@ import {
   isValidRoutines,
   isValidCompletedWorkouts,
 } from "../utils/storageValidators";
+import type { CompletedWorkout, Id } from "../types/workout";
 
 function Dashboard() {
   const [workoutStarted, setWorkoutStarted] = useState(false);
-  const [workoutStartTime, setWorkoutStartTime] = useState(null);
-  const [selectedRoutineId, setSelectedRoutineId] = useState(null);
+  const [workoutStartTime, setWorkoutStartTime] = useState<number | null>(null);
+
+  const [selectedRoutineId, setSelectedRoutineId] = useState<Id | null>(null);
 
   const [savedWorkout, setSavedWorkout] = useState(() =>
     readStoredValue("activeWorkout", null, isValidActiveWorkout),
@@ -112,7 +114,7 @@ function Dashboard() {
     localStorage.setItem("routines", JSON.stringify(routines));
   }, [routines]);
 
-  function handleFinishWorkout(completedWorkout) {
+  function handleFinishWorkout(completedWorkout: CompletedWorkout) {
     setCompletedWorkouts((currentWorkouts) => [
       ...currentWorkouts,
       completedWorkout,
@@ -163,7 +165,7 @@ function Dashboard() {
     setWorkoutStarted(false);
   }
 
-  function removeCompletedWorkout(id) {
+  function removeCompletedWorkout(id: Id) {
     const confirmed = window.confirm("Delete this completed workout?");
 
     if (!confirmed) {
@@ -177,7 +179,7 @@ function Dashboard() {
     setCompletedWorkouts(updatedCompletedWorkouts);
   }
 
-  function addNewRoutineName(routineName) {
+  function addNewRoutineName(routineName: string) {
     if (!routineName) {
       return;
     }
@@ -192,7 +194,7 @@ function Dashboard() {
     ]);
   }
 
-  function renameRoutine(routineName) {
+  function renameRoutine(routineName: string) {
     if (!selectedRoutine || !routineName) {
       return;
     }
@@ -211,7 +213,7 @@ function Dashboard() {
     setRoutines(updatedRoutines);
   }
 
-  function addExerciseToRoutine(exerciseName) {
+  function addExerciseToRoutine(exerciseName: string) {
     if (!selectedRoutine || !exerciseName) {
       return;
     }
@@ -236,7 +238,7 @@ function Dashboard() {
     setRoutines(updatedRoutines);
   }
 
-  function removeExerciseFromRoutine(exerciseId) {
+  function removeExerciseFromRoutine(exerciseId: Id) {
     if (!selectedRoutine) {
       return;
     }
@@ -257,7 +259,7 @@ function Dashboard() {
     setRoutines(updatedRoutines);
   }
 
-  function deleteRoutine(id) {
+  function deleteRoutine(id: Id) {
     const confirmed = window.confirm("Delete this routine?");
     if (!confirmed) {
       return;
@@ -273,13 +275,13 @@ function Dashboard() {
     }
   }
 
-  return workoutStarted ? (
+  const workoutSource = savedWorkout ?? selectedRoutine;
+
+  return workoutStarted && workoutStartTime !== null && workoutSource ? (
     <Workout
-      name={savedWorkout ? savedWorkout.name : selectedRoutine.name}
+      name={workoutSource.name}
       completedWorkouts={completedWorkouts}
-      routineExercises={
-        savedWorkout ? savedWorkout.exercises : selectedRoutine.exercises
-      }
+      routineExercises={workoutSource.exercises}
       onFinish={handleFinishWorkout}
       onExit={exitWorkout}
       startTime={workoutStartTime}
@@ -320,7 +322,7 @@ function Dashboard() {
         type="button"
         onClick={startWorkout}
         disabled={
-          savedWorkout ||
+          savedWorkout !== null ||
           !selectedRoutine ||
           selectedRoutine.exercises.length === 0
         }
