@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import Dashboard from "../components/Dashboard";
+import type { ActiveWorkout } from "../types/workout";
 
 const sampleRoutines = [
   {
@@ -16,10 +17,32 @@ const sampleRoutines = [
   },
 ];
 
+const savedActiveWorkout: ActiveWorkout = {
+  name: "Push Day",
+  startTime: 10,
+  exercises: [
+    {
+      id: "exercise-2",
+      name: "Bench Press",
+      sets: [
+        {
+          id: "set-1",
+          weight: 100,
+          reps: 10,
+        },
+      ],
+    },
+  ],
+};
+
 beforeEach(() => {
   localStorage.clear();
 
   localStorage.setItem("routines", JSON.stringify(sampleRoutines));
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 test("enables starting a workout after selecting a routine", async () => {
@@ -198,4 +221,74 @@ test("loads valid completed workouts from storage", () => {
       name: "Push Day",
     }),
   ).toBeInTheDocument();
+});
+
+test("loads a valid unfinished workout from storage", () => {
+  localStorage.setItem("activeWorkout", JSON.stringify(savedActiveWorkout));
+  render(<Dashboard />);
+
+  const resumeButton = screen.getByRole("button", { name: "Resume Workout" });
+  expect(resumeButton).toBeEnabled();
+
+  const discardButton = screen.getByRole("button", { name: "Discard Workout" });
+  expect(discardButton).toBeEnabled();
+
+  const unfinishedWorkout = screen.getByText(/unfinished workout:/i);
+  expect(unfinishedWorkout).toHaveTextContent("Push Day");
+});
+
+test("resumes a saved workout with its exercises and sets", async () => {
+  const user = userEvent.setup();
+
+  localStorage.setItem("activeWorkout", JSON.stringify(savedActiveWorkout));
+
+  render(<Dashboard />);
+
+  await user.click(screen.getByRole("button", { name: "Resume Workout" }));
+
+  expect(screen.getByText("Bench Press")).toBeInTheDocument();
+
+  expect(screen.getByRole("spinbutton", { name: "Weight (kg)" })).toHaveValue(
+    100,
+  );
+
+  expect(screen.getByRole("spinbutton", { name: "Reps" })).toHaveValue(10);
+});
+
+test("discards a saved workout when the user confirms", async () => {
+  const user = userEvent.setup();
+
+  localStorage.setItem("activeWorkout", JSON.stringify(savedActiveWorkout));
+
+  const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+
+  render(<Dashboard />);
+
+  await user.click(screen.getByRole("button", { name: "Discard Workout" }));
+  expect(confirmSpy).toHaveBeenCalledTimes(1);
+
+  expect(localStorage.getItem("activeWorkout")).toBeNull();
+
+  expect(screen.queryByText(/unfinished workout:/i)).not.toBeInTheDocument();
+});
+
+test("keeps a saved workout when the user cancels discard", async () => {
+  const user = userEvent.setup();
+
+  localStorage.setItem("activeWorkout", JSON.stringify(savedActiveWorkout));
+
+  const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+
+  render(<Dashboard />);
+
+  await user.click(screen.getByRole("button", { name: "Discard Workout" }));
+  expect(confirmSpy).toHaveBeenCalledTimes(1);
+
+  expect(localStorage.getItem("activeWorkout")).toBe(
+    JSON.stringify(savedActiveWorkout),
+  );
+
+  expect(screen.getByText(/unfinished workout:/i)).toHaveTextContent(
+    "Push Day",
+  );
 });
