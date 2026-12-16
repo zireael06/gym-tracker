@@ -4,7 +4,7 @@
 
 A responsive React app for creating workout routines, logging sets and reviewing progress.
 
-I built Gym Tracker to practise component design, state management, form handling, browser storage, validation, automated testing and responsive CSS. The project uses JavaScript and TypeScript.
+I built Gym Tracker to practise component design, state management, form handling, browser storage, validation, automated testing and responsive CSS. The project is written in TypeScript.
 
 ## Live demo
 
@@ -45,12 +45,19 @@ Workout data is stored in your browser. It does not sync between devices.
 
 ## Built with
 
-- React, JavaScript and TypeScript
+- React and TypeScript
 - Vite and CSS
 - Browser `localStorage`
 - Vitest and React Testing Library
 - ESLint and GitHub Actions
 - Vercel
+
+## Technical highlights
+
+- Shared TypeScript domain types keep routines, active workouts and completed workouts consistent across components and storage
+- Runtime type guards validate parsed `localStorage` data before it is used as application state
+- Active workout progress is persisted so interrupted sessions can be resumed or safely discarded
+- Behaviour-focused tests cover core user workflows, validation and malformed stored data
 
 ## Run locally
 
@@ -72,7 +79,7 @@ npm run test:run
 npm run build
 ```
 
-The project contains 50 automated tests across nine test files. They cover routine management, exercise and set updates, workout validation, progression calculations, workout history, dashboard behaviour and stored-data validation.
+The project contains 55 automated tests across nine test files. They cover routine management, exercise and set updates, workout validation, progression calculations, workout history, dashboard behaviour and stored-data validation.
 
 GitHub Actions runs linting, TypeScript checks, tests and a production build on pushes to `main` and pull requests targeting `main`.
 
