@@ -103,6 +103,7 @@ function RoutineManager({
                         className="delete-button"
                         type="button"
                         onClick={() => onDeleteRoutine(routine.id)}
+                        aria-label={`Delete ${routine.name} routine`}
                     >
                         Delete
                     </button>
@@ -188,6 +189,7 @@ function RoutineManager({
                                 className="delete-button"
                                 type="button"
                                 onClick={() => onRemoveExercise(exercise.id)}
+                                aria-label={`Remove ${exercise.name} from ${selectedRoutine.name}`}
                             >
                                 Remove
                                 </button>

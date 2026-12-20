@@ -32,16 +32,12 @@ test("displays the available routines", () => {
       onAddExercise={vi.fn()}
       onRemoveExercise={vi.fn()}
       onDeleteRoutine={vi.fn()}
-    />
+    />,
   );
 
-  expect(
-    screen.getByRole("button", { name: "Push Day" })
-  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Push Day" })).toBeInTheDocument();
 
-  expect(
-    screen.getByRole("button", { name: "Leg Day" })
-  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Leg Day" })).toBeInTheDocument();
 });
 
 test("calls onSelectRoutine with the selected routine ID", async () => {
@@ -58,17 +54,14 @@ test("calls onSelectRoutine with the selected routine ID", async () => {
       onAddExercise={vi.fn()}
       onRemoveExercise={vi.fn()}
       onDeleteRoutine={vi.fn()}
-    />
+    />,
   );
 
-  await user.click(
-    screen.getByRole("button", { name: "Leg Day" })
-  );
+  await user.click(screen.getByRole("button", { name: "Leg Day" }));
 
   expect(onSelectRoutine).toHaveBeenCalledTimes(1);
   expect(onSelectRoutine).toHaveBeenCalledWith("routine-2");
 });
-
 
 test("submits a trimmed routine name and clears the input", async () => {
   const user = userEvent.setup();
@@ -84,7 +77,7 @@ test("submits a trimmed routine name and clears the input", async () => {
       onAddExercise={vi.fn()}
       onRemoveExercise={vi.fn()}
       onDeleteRoutine={vi.fn()}
-    />
+    />,
   );
 
   const routineInput = screen.getByRole("textbox", {
@@ -93,14 +86,11 @@ test("submits a trimmed routine name and clears the input", async () => {
 
   await user.type(routineInput, " Pull Day ");
 
-  await user.click(
-    screen.getByRole("button", { name: "Add Routine" })
-  );
+  await user.click(screen.getByRole("button", { name: "Add Routine" }));
 
-  expect(onAddRoutine).toHaveBeenCalledWith("Pull Day")
-  expect(routineInput).toHaveValue("")
-}); 
-
+  expect(onAddRoutine).toHaveBeenCalledWith("Pull Day");
+  expect(routineInput).toHaveValue("");
+});
 
 test("disables Add Routine when the name is blank", () => {
   render(
@@ -113,14 +103,13 @@ test("disables Add Routine when the name is blank", () => {
       onAddExercise={vi.fn()}
       onRemoveExercise={vi.fn()}
       onDeleteRoutine={vi.fn()}
-    />
+    />,
   );
 
   const addRoutineButton = screen.getByRole("button", { name: "Add Routine" });
 
   expect(addRoutineButton).toBeDisabled();
 });
-
 
 test("submits a trimmed routine rename and clears the input", async () => {
   const user = userEvent.setup();
@@ -136,7 +125,7 @@ test("submits a trimmed routine rename and clears the input", async () => {
       onAddExercise={vi.fn()}
       onRemoveExercise={vi.fn()}
       onDeleteRoutine={vi.fn()}
-    />
+    />,
   );
 
   const renameInput = screen.getByRole("textbox", {
@@ -145,16 +134,12 @@ test("submits a trimmed routine rename and clears the input", async () => {
 
   await user.type(renameInput, " Chest Day ");
 
-  await user.click(
-    screen.getByRole("button", { name: "Rename Routine" })
-  );
+  await user.click(screen.getByRole("button", { name: "Rename Routine" }));
 
   expect(onRenameRoutine).toHaveBeenCalledWith("Chest Day");
 
   expect(renameInput).toHaveValue("");
 });
-
-
 
 test("submits a trimmed exercise name and clears the input", async () => {
   const user = userEvent.setup();
@@ -170,7 +155,7 @@ test("submits a trimmed exercise name and clears the input", async () => {
       onAddExercise={onAddExercise}
       onRemoveExercise={vi.fn()}
       onDeleteRoutine={vi.fn()}
-    />
+    />,
   );
 
   const exerciseInput = screen.getByRole("textbox", {
@@ -179,15 +164,11 @@ test("submits a trimmed exercise name and clears the input", async () => {
 
   await user.type(exerciseInput, "  Bench Press  ");
 
-  await user.click(
-    screen.getByRole("button", { name: "Add Exercise" })
-  );
+  await user.click(screen.getByRole("button", { name: "Add Exercise" }));
 
   expect(onAddExercise).toHaveBeenCalledWith("Bench Press");
   expect(exerciseInput).toHaveValue("");
 });
-
-
 
 test("calls onRemoveExercise with the correct exercise ID", async () => {
   const user = userEvent.setup();
@@ -203,17 +184,17 @@ test("calls onRemoveExercise with the correct exercise ID", async () => {
       onAddExercise={vi.fn()}
       onRemoveExercise={onRemoveExercise}
       onDeleteRoutine={vi.fn()}
-    />
+    />,
   );
 
   await user.click(
-    screen.getByRole("button", { name: "Remove" })
+    screen.getByRole("button", {
+      name: "Remove Bench Press from Push Day",
+    }),
   );
 
   expect(onRemoveExercise).toHaveBeenCalledWith("exercise-1");
 });
-
-
 
 test("calls onDeleteRoutine with the correct routine ID", async () => {
   const user = userEvent.setup();
@@ -229,14 +210,14 @@ test("calls onDeleteRoutine with the correct routine ID", async () => {
       onAddExercise={vi.fn()}
       onRemoveExercise={vi.fn()}
       onDeleteRoutine={onDeleteRoutine}
-    />
+    />,
   );
 
-  const deleteButtons = screen.getAllByRole("button", {
-    name: "Delete",
+  const deleteButton = screen.getByRole("button", {
+    name: "Delete Leg Day routine",
   });
 
-  await user.click(deleteButtons[1]);
+  await user.click(deleteButton);
 
   expect(onDeleteRoutine).toHaveBeenCalledWith("routine-2");
 });
