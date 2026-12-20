@@ -21,27 +21,13 @@ const sampleWorkouts = [
 ];
 
 test("shows a message when there are no completed workouts", () => {
-  render(
-    <WorkoutHistory
-      completedWorkouts={[]}
-      onDeleteWorkout={() => {}}
-    />
-  );
+  render(<WorkoutHistory completedWorkouts={[]} onDeleteWorkout={() => {}} />);
 
-  expect(
-    screen.getByText("No workouts completed yet.")
-  ).toBeInTheDocument();
+  expect(screen.getByText("No workouts completed yet.")).toBeInTheDocument();
 });
 
-
-
 test("disables Clear Search when the search input is empty", () => {
-  render(
-    <WorkoutHistory
-      completedWorkouts={[]}
-      onDeleteWorkout={() => {}}
-    />
-  );
+  render(<WorkoutHistory completedWorkouts={[]} onDeleteWorkout={() => {}} />);
 
   const clearButton = screen.getByRole("button", {
     name: "Clear Search",
@@ -50,38 +36,29 @@ test("disables Clear Search when the search input is empty", () => {
   expect(clearButton).toBeDisabled();
 });
 
-
-
 test("enables Clear Search and clears the input when clicked", async () => {
-    const user = userEvent.setup();
+  const user = userEvent.setup();
 
-    render(
-    <WorkoutHistory
-        completedWorkouts={[]}
-        onDeleteWorkout={() => {}}
-    />
-    );
-    
-    const searchInput = screen.getByRole("textbox", {
-        name: "Search workouts",
-    });
-    
-    const clearButton = screen.getByRole("button", {
-        name: "Clear Search",
-    });
-    
-    await user.type(searchInput, "Legs");
+  render(<WorkoutHistory completedWorkouts={[]} onDeleteWorkout={() => {}} />);
 
-    expect(clearButton).toBeEnabled();
-    expect(searchInput).toHaveValue("Legs");
+  const searchInput = screen.getByRole("textbox", {
+    name: "Search workouts",
+  });
 
-    await user.click(clearButton);
+  const clearButton = screen.getByRole("button", {
+    name: "Clear Search",
+  });
 
-    expect(searchInput).toHaveValue("");
-    expect(clearButton).toBeDisabled();
+  await user.type(searchInput, "Legs");
+
+  expect(clearButton).toBeEnabled();
+  expect(searchInput).toHaveValue("Legs");
+
+  await user.click(clearButton);
+
+  expect(searchInput).toHaveValue("");
+  expect(clearButton).toBeDisabled();
 });
-
-
 
 test("shows only workouts matching the search", async () => {
   const user = userEvent.setup();
@@ -90,7 +67,7 @@ test("shows only workouts matching the search", async () => {
     <WorkoutHistory
       completedWorkouts={sampleWorkouts}
       onDeleteWorkout={() => {}}
-    />
+    />,
   );
 
   const searchInput = screen.getByRole("textbox", {
@@ -99,15 +76,12 @@ test("shows only workouts matching the search", async () => {
 
   await user.type(searchInput, "leg");
 
-  expect(
-    screen.getByRole("heading", { name: "Leg Day" })
-  ).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Leg Day" })).toBeInTheDocument();
 
   expect(
-    screen.queryByRole("heading", { name: "Upper Body" })
+    screen.queryByRole("heading", { name: "Upper Body" }),
   ).not.toBeInTheDocument();
 });
-
 
 test("shows a message when no workouts match the search", async () => {
   const user = userEvent.setup();
@@ -116,27 +90,24 @@ test("shows a message when no workouts match the search", async () => {
     <WorkoutHistory
       completedWorkouts={sampleWorkouts}
       onDeleteWorkout={() => {}}
-    />
+    />,
   );
 
   const searchInput = screen.getByRole("textbox", {
     name: "Search workouts",
-  })
+  });
 
   await user.type(searchInput, "cardio");
 
-  expect(
-    screen.getByText("No matching workouts found.")
-  ).toBeInTheDocument();
+  expect(screen.getByText("No matching workouts found.")).toBeInTheDocument();
 });
-
 
 test("shows the newest workout first by default", () => {
   render(
     <WorkoutHistory
       completedWorkouts={sampleWorkouts}
       onDeleteWorkout={() => {}}
-    />
+    />,
   );
 
   const workoutHeadings = screen.getAllByRole("heading", {
@@ -147,7 +118,6 @@ test("shows the newest workout first by default", () => {
   expect(workoutHeadings[1]).toHaveTextContent("Leg Day");
 });
 
-
 test("shows the oldest workout first when oldest is selected", async () => {
   const user = userEvent.setup();
 
@@ -155,7 +125,7 @@ test("shows the oldest workout first when oldest is selected", async () => {
     <WorkoutHistory
       completedWorkouts={sampleWorkouts}
       onDeleteWorkout={() => {}}
-    />
+    />,
   );
 
   const sortSelect = screen.getByRole("combobox", {
@@ -172,6 +142,35 @@ test("shows the oldest workout first when oldest is selected", async () => {
   expect(workoutHeadings[1]).toHaveTextContent("Upper Body");
 });
 
+test("opens the selected workout", async () => {
+  const user = userEvent.setup();
+
+  render(
+    <WorkoutHistory
+      completedWorkouts={sampleWorkouts}
+      onDeleteWorkout={() => {}}
+    />,
+  );
+
+  await user.click(
+    screen.getByRole("button", {
+      name: "View Upper Body workout",
+    }),
+  );
+
+  expect(
+    screen.getByRole("heading", {
+      name: "Upper Body",
+      level: 3,
+    }),
+  ).toBeInTheDocument();
+
+  expect(
+    screen.queryByRole("heading", {
+      name: "Recent Workouts",
+    }),
+  ).not.toBeInTheDocument();
+});
 
 test("calls onDeleteWorkout with the correct workout ID", async () => {
   const user = userEvent.setup();
@@ -181,14 +180,14 @@ test("calls onDeleteWorkout with the correct workout ID", async () => {
     <WorkoutHistory
       completedWorkouts={sampleWorkouts}
       onDeleteWorkout={onDeleteWorkout}
-    />
+    />,
   );
 
-  const deleteButtons = screen.getAllByRole("button", {
-    name: "Delete Workout",
+  const deleteButton = screen.getByRole("button", {
+    name: "Delete Upper Body workout",
   });
 
-  await user.click(deleteButtons[0]);
+  await user.click(deleteButton);
 
   expect(onDeleteWorkout).toHaveBeenCalledTimes(1);
   expect(onDeleteWorkout).toHaveBeenCalledWith("workout-2");

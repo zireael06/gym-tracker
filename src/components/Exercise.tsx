@@ -1,10 +1,6 @@
 import calculateProgressionTarget from "../utils/calculateProgressionTarget";
 import findBestSet from "../utils/findBestSet";
-import type {
-  EditableWorkoutSet,
-  Id,
-  WorkoutSet,
-} from "../types/workout";
+import type { EditableWorkoutSet, Id, WorkoutSet } from "../types/workout";
 
 type PreviousExercise = {
   sets: WorkoutSet[];
@@ -71,6 +67,7 @@ function Exercise({
         className="delete-button"
         type="button"
         onClick={() => onRemove(id)}
+        aria-label={`Remove ${name} exercise`}
       >
         Remove Exercise
       </button>
@@ -123,6 +120,7 @@ function Exercise({
             className="delete-button"
             type="button"
             onClick={() => onRemoveSet(id, set.id)}
+            aria-label={`Remove set ${index + 1} from ${name}`}
           >
             Remove
           </button>

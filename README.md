@@ -79,7 +79,7 @@ npm run test:run
 npm run build
 ```
 
-The project contains 55 automated tests across nine test files. They cover routine management, exercise and set updates, workout validation, progression calculations, workout history, dashboard behaviour and stored-data validation.
+The project contains 56 automated tests across nine test files. They cover routine management, exercise and set updates, workout validation, progression calculations, workout history, dashboard behaviour and stored-data validation.
 
 GitHub Actions runs linting, TypeScript checks, tests and a production build on pushes to `main` and pull requests targeting `main`.
 

@@ -160,6 +160,7 @@ function WorkoutHistory({
               <button
                 type="button"
                 onClick={() => setSelectedWorkout(workout)}
+                aria-label={`View ${workout.name} workout`}
               >
                 View Workout
               </button>
@@ -168,6 +169,7 @@ function WorkoutHistory({
                 className="delete-button"
                 type="button"
                 onClick={() => onDeleteWorkout(workout.id)}
+                aria-label={`Delete ${workout.name} workout`}
               >
                 Delete Workout
               </button>
