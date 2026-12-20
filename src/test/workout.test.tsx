@@ -3,7 +3,6 @@ import { expect, test, vi } from "vitest";
 import Workout from "../components/Workout";
 import userEvent from "@testing-library/user-event";
 
-
 test("prevents finishing a workout with no sets", () => {
   render(
     <Workout
@@ -19,7 +18,7 @@ test("prevents finishing a workout with no sets", () => {
       startTime={Date.now()}
       savedWorkout={null}
       onExit={vi.fn()}
-    />
+    />,
   );
 
   const finishButton = screen.getByRole("button", {
@@ -29,13 +28,9 @@ test("prevents finishing a workout with no sets", () => {
   expect(finishButton).toBeDisabled();
 
   expect(
-    screen.getByText(
-      "Add at least one set before finishing."
-    )
+    screen.getByText("Add at least one set before finishing."),
   ).toBeInTheDocument();
 });
-
-
 
 test("finishes a workout when it contains a valid set", async () => {
   const user = userEvent.setup();
@@ -68,7 +63,7 @@ test("finishes a workout when it contains a valid set", async () => {
       startTime={savedWorkout.startTime}
       savedWorkout={savedWorkout}
       onExit={vi.fn()}
-    />
+    />,
   );
 
   const finishButton = screen.getByRole("button", {
@@ -85,10 +80,9 @@ test("finishes a workout when it contains a valid set", async () => {
     expect.objectContaining({
       name: "Push Day",
       exercises: savedWorkout.exercises,
-    })
+    }),
   );
 });
-
 
 test("prevents finishing a workout with an invalid set", () => {
   const onFinish = vi.fn();
@@ -120,7 +114,7 @@ test("prevents finishing a workout with an invalid set", () => {
       startTime={invalidSavedWorkout.startTime}
       savedWorkout={invalidSavedWorkout}
       onExit={vi.fn()}
-    />
+    />,
   );
 
   const finishButton = screen.getByRole("button", {
@@ -129,16 +123,12 @@ test("prevents finishing a workout with an invalid set", () => {
 
   expect(finishButton).toBeDisabled();
 
-  expect(
-    screen.getByText(
-      "Enter a weight of 0 or more and whole-number reps of at least 1 for every set."
-    )
-  ).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Enter a weight of 0 or more and whole-number reps of at least 1 for every set.",
+  );
 
   expect(
-    screen.queryByText(
-      "Add at least one set before finishing."
-    )
+    screen.queryByText("Add at least one set before finishing."),
   ).not.toBeInTheDocument();
 
   expect(onFinish).not.toHaveBeenCalled();

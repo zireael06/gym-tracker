@@ -278,7 +278,7 @@ function Workout({
       </button>
 
       {hasInvalidSets && (
-        <p>
+        <p role="alert">
           Enter a weight of 0 or more and whole-number reps of at least 1 for
           every set.
         </p>
