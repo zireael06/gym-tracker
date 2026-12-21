@@ -7,6 +7,8 @@ import type {
   RoutineExercise,
 } from "../types/workout";
 
+const invalidSetMessageId = "workout-set-error";
+
 type WorkoutProps = {
   name: string;
   routineExercises: RoutineExercise[];
@@ -243,6 +245,7 @@ function Workout({
             onUpdateReps={updateSetReps}
             onRemoveSet={removeSetFromExercise}
             previousExercise={previousExercise}
+            validationMessageId={invalidSetMessageId}
           />
         );
       })}
@@ -278,7 +281,7 @@ function Workout({
       </button>
 
       {hasInvalidSets && (
-        <p role="alert">
+        <p id={invalidSetMessageId} role="alert">
           Enter a weight of 0 or more and whole-number reps of at least 1 for
           every set.
         </p>

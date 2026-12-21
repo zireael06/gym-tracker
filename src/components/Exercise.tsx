@@ -16,6 +16,7 @@ type ExerciseProps = {
   onUpdateReps: (exerciseId: Id, setId: Id, newReps: number | "") => void;
   onRemoveSet: (exerciseId: Id, setId: Id) => void;
   previousExercise?: PreviousExercise | null;
+  validationMessageId?: string;
 };
 
 function Exercise({
@@ -28,6 +29,7 @@ function Exercise({
   onUpdateReps,
   onRemoveSet,
   previousExercise,
+  validationMessageId,
 }: ExerciseProps) {
   const bestSet = findBestSet(previousExercise?.sets ?? []);
 
@@ -85,6 +87,11 @@ function Exercise({
               step={"0.5"}
               value={set.weight}
               aria-invalid={set.weight === "" || set.weight < 0}
+              aria-describedby={
+                set.weight === "" || set.weight < 0
+                  ? validationMessageId
+                  : undefined
+              }
               onChange={(event) =>
                 onUpdateWeight(
                   id,
@@ -105,6 +112,11 @@ function Exercise({
               value={set.reps}
               aria-invalid={
                 set.reps === "" || set.reps < 1 || !Number.isInteger(set.reps)
+              }
+              aria-describedby={
+                set.reps === "" || set.reps < 1 || !Number.isInteger(set.reps)
+                  ? validationMessageId
+                  : undefined
               }
               onChange={(event) =>
                 onUpdateReps(

@@ -121,6 +121,20 @@ test("prevents finishing a workout with an invalid set", () => {
     name: "Finish Workout",
   });
 
+  const weightInput = screen.getByRole("spinbutton", {
+    name: "Weight (kg)",
+  });
+
+  const repsInput = screen.getByRole("spinbutton", {
+    name: "Reps",
+  });
+
+  expect(weightInput).not.toHaveAccessibleDescription();
+
+  expect(repsInput).toHaveAccessibleDescription(
+    "Enter a weight of 0 or more and whole-number reps of at least 1 for every set.",
+  );
+
   expect(finishButton).toBeDisabled();
 
   expect(screen.getByRole("alert")).toHaveTextContent(
