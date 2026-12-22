@@ -158,12 +158,13 @@ test("opens the selected workout", async () => {
     }),
   );
 
-  expect(
-    screen.getByRole("heading", {
-      name: "Upper Body",
-      level: 3,
-    }),
-  ).toBeInTheDocument();
+  const selectedWorkoutHeading = screen.getByRole("heading", {
+    name: "Upper Body",
+    level: 3,
+  });
+
+  expect(selectedWorkoutHeading).toBeInTheDocument();
+  expect(selectedWorkoutHeading).toHaveFocus();
 
   expect(
     screen.queryByRole("heading", {

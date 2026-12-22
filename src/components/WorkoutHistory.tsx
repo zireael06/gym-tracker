@@ -1,9 +1,5 @@
-import { useState } from "react";
-import type {
-  CompletedExercise,
-  CompletedWorkout,
-  Id,
-} from "../types/workout";
+import { useEffect, useRef, useState } from "react";
+import type { CompletedExercise, CompletedWorkout, Id } from "../types/workout";
 
 type WorkoutHistoryProps = {
   completedWorkouts: CompletedWorkout[];
@@ -40,6 +36,14 @@ function WorkoutHistory({
     },
   );
 
+  const selectedWorkoutHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (selectedWorkout) {
+      selectedWorkoutHeadingRef.current?.focus();
+    }
+  }, [selectedWorkout]);
+
   function formatDuration(duration: number): string {
     const minutes = Math.floor(duration / 60);
     const seconds = duration % 60;
@@ -64,7 +68,9 @@ function WorkoutHistory({
 
   return selectedWorkout ? (
     <div>
-      <h3>{selectedWorkout.name}</h3>
+      <h3 ref={selectedWorkoutHeadingRef} tabIndex={-1}>
+        {selectedWorkout.name}
+      </h3>
       <p>Total volume: {calculateWorkoutVolume(selectedWorkout)}kg</p>
 
       {selectedWorkout.exercises.map((exercise) => (
