@@ -16,6 +16,10 @@ function WorkoutHistory({
     useState<CompletedWorkout | null>(null);
   const [workoutSearch, setWorkoutSearch] = useState("");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [lastOpenedWorkoutId, setLastOpenedWorkoutId] = useState<Id | null>(
+    null,
+  );
+  const returnFocusButtonRef = useRef<HTMLButtonElement>(null);
 
   const filteredWorkouts = completedWorkouts.filter((workout) => {
     return workout.name
@@ -41,6 +45,8 @@ function WorkoutHistory({
   useEffect(() => {
     if (selectedWorkout) {
       selectedWorkoutHeadingRef.current?.focus();
+    } else {
+      returnFocusButtonRef.current?.focus();
     }
   }, [selectedWorkout]);
 
@@ -165,7 +171,15 @@ function WorkoutHistory({
 
               <button
                 type="button"
-                onClick={() => setSelectedWorkout(workout)}
+                ref={
+                  workout.id === lastOpenedWorkoutId
+                    ? returnFocusButtonRef
+                    : null
+                }
+                onClick={() => {
+                  setLastOpenedWorkoutId(workout.id);
+                  setSelectedWorkout(workout);
+                }}
                 aria-label={`View ${workout.name} workout`}
               >
                 View Workout

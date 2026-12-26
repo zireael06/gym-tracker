@@ -171,6 +171,14 @@ test("opens the selected workout", async () => {
       name: "Recent Workouts",
     }),
   ).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Back" }));
+
+  const returnedViewButton = screen.getByRole("button", {
+    name: "View Upper Body workout",
+  });
+
+  expect(returnedViewButton).toHaveFocus();
 });
 
 test("calls onDeleteWorkout with the correct workout ID", async () => {
